@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const context=vm.createContext({console,Math,Number,JSON});
+const source=fs.readFileSync('docs/advanced.js','utf8');
+vm.runInContext("const margin=(n,c)=>n?100*(n-c)/n:0;"+source,context);
+let f=vm.runInContext('forecastModel([100,110,120,130,140,150,160,170,180,190,200,210])',context);
+assert.equal(f.method,'trend');assert.equal(f.mae,0);assert.equal(f.future[0],220);
+let opt=vm.runInContext('optimizeModel({list:12000,cost:6800,volume:100,base:15,elasticity:1.8,target:20,max:40})',context);
+assert(opt.valid);assert(opt.d<=40);assert(opt.m>=20);
+let none=vm.runInContext('optimizeModel({list:100,cost:120,volume:100,base:15,elasticity:1.8,target:20,max:40})',context);
+assert.equal(none,null);
+const dataset=JSON.parse(fs.readFileSync('docs/data.json','utf8'));context.dataset=dataset;
+let ml=vm.runInContext('evaluateML(dataset)',context);
+assert(ml.test.length>0&&ml.train.length>0);assert(ml.accuracy>=0&&ml.accuracy<=1);assert(ml.brier>=0&&ml.brier<=1);
+console.log('forecast, optimizer, and held-out ML checks passed', {accuracy:ml.accuracy,baseline:ml.baseline,brier:ml.brier,baseBrier:ml.baseBrier});
+(async()=>{const SQL=await require('./docs/vendor/sql-wasm.js')({locateFile:f=>require('path').resolve('docs/vendor',f)});let db=new SQL.Database(fs.readFileSync('docs/commercialiq.sqlite'));assert.equal(db.exec('SELECT count(*) FROM commercial_lines')[0].values[0][0],600);assert.equal(db.exec('SELECT count(*) FROM realized_performance')[0].values[0][0],12);assert.equal(db.exec('PRAGMA integrity_check')[0].values[0][0],'ok');db.close();console.log('Real SQLite execution and integrity checks passed')})().catch(e=>{console.error(e);process.exitCode=1});
