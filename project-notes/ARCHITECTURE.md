@@ -1,80 +1,16 @@
 # Architecture and methodology
 
-## Data flow
+The application is a static browser-based analytical portfolio. Python generates a deterministic fictional dataset, writes normalized SQLite tables, creates two views, and exports a JSON representation of the analytical view. The browser loads that JSON for dashboard filtering and independent JavaScript functions for model calculations. SQL Studio uses sql.js/WebAssembly in a dedicated worker, opens a fresh in-memory read-only database for each query, applies a row cap, and terminates long queries.
 
-```mermaid
-flowchart LR
- A[Deterministic Python generator] --> B[(SQLite database)]
- B --> C[Joined analytical JSON view]
- C --> D[Browser dashboard and filters]
- C --> E[Forecast and KNN analytics]
- F[Editable commercial assumptions] --> G[Pricing optimization and scenarios]
- B --> H[SQLite WASM Web Worker]
- H --> I[SQL Studio results]
- D --> J[Executive report / KPI CSV]
- G --> K[Scenario CSV]
- I --> L[Query CSV]
-```
+## Forecast
+Monthly won revenue is summed across 36 calendar months. Nine candidates include the last observation, three- and twelve-month moving averages, linear trend, seasonal naive, seasonal trend, exponential smoothing, regularized annual harmonic regression, and a fixed 50/50 blend of seasonal naive and the recent three-month mean. Rolling one-step validation uses July 2025–June 2026. A separate retrospective backtest uses July–December 2026, a period previously reviewed during development. Multi-horizon scores use only observations prior to their respective origins. The selected model is used for a three-month forecast after incorporating all history. Year and quarter selectors do not apply to forecasting, but the sector selector does.
 
-The operational source is a normalized SQLite file. Dashboard calculations use the exported joined view; SQL Studio uses the actual database. The site is static and local-browser based. It has no backend authentication, API keys, external model inference or persistent user-input database.
+The independent seeded simulation check evaluates the same selection process across ten fixed scenarios without modifying the public dataset. These simulations share the fictional data-generating assumptions and are not external market validation.
 
-## Entity relationships
+## Opportunity scoring
+A regularized binary logistic regression uses standardized pre-quote features, with an intercept and L2 penalty. Fit 350 gradient-descent epochs. Compare penalties 0.001, 0.01 and 0.1 on chronological validation using Brier loss. Refit on training plus validation; evaluate once on the final holdout. Compare to the historical class prevalence. Report accuracy, ROC AUC, precision, recall, F1, Brier loss and confusion matrix.
 
-```mermaid
-erDiagram
- CUSTOMERS ||--o{ OPPORTUNITIES : places
- PRODUCTS ||--o{ OPPORTUNITIES : quoted_in
- CUSTOMERS {
-  int id PK
-  text name
-  text sector
-  text region
- }
- PRODUCTS {
-  int id PK
-  text name
-  text family
-  real list_price
-  real unit_cost
- }
- OPPORTUNITIES {
-  int id PK
-  int customer_id FK
-  int product_id FK
-  int month
-  int quantity
-  real discount
-  text stage
- }
-```
+The data generator simulates stochastic label probabilities from competition, lead time, relationship, and discount. This is a deliberate demo signal, not a representation of a market. Scores are exploratory and not externally calibrated.
 
-Views: commercial_lines joins each opportunity with customer and product attributes. realized_performance aggregates won sales by month. Indexes support filtering by month and customer.
-
-## Metrics
-
-- Gross quote = list price × quantity.
-- Net quote = gross quote × (1 − discount).
-- Realized revenue = sum of net quotes for won opportunities.
-- Gross profit = realized revenue − corresponding product costs.
-- Gross margin = gross profit / realized revenue × 100.
-- Open pipeline = sum of open quotes; it is unweighted.
-- Win rate = won opportunities / (won + lost opportunities).
-
-## Predictive analytics
-
-The 12 monthly realized revenue observations are used to compare a last-observation predictor, three-month moving average and least-squares linear trend. Rolling validation forecasts months 5–9 from earlier observations. The lowest validation MAE selects the method. Holdout forecasts for months 10–12 include only preceding observations. The model is refitted on all history for the three future months. MAE, RMSE and WAPE measure one-step holdout errors; future outcomes are unknown.
-
-## Pricing optimization
-
-For list price L, discount d, cost C, baseline price P0, baseline demand Q0 and assumed elasticity e:
-
-- P = L × (1 − d)
-- Q(P) = Q0 × (P / P0)^(−e)
-- Modeled profit = (P − C) × Q(P)
-- Margin = (P − C) / P × 100
-
-Evaluate discounts from zero to the cap in 0.5 percentage-point steps, plus the cap endpoint. Keep only prices meeting the specified minimum gross margin and discount limits. Select the highest modeled profit. No causal demand relationship or capacity constraint is estimated. Fractional quantities are expected demand, not executable order quantities.
-
-## Local machine learning
-
-Distance-weighted KNN uses five inputs: discount, quantity, sector, family and region. Numeric features are scaled; categorical features contribute mismatch penalties. The 15 nearest historical closed opportunities vote with inverse-distance weights. The reference baseline is the training majority class for accuracy and the training win fraction for Brier score. See [validation](VALIDATION.md) for the results. Rules also flag any open deal below a 20% gross margin threshold.
+## Pricing and reporting
+The quote calculator uses realized gross-margin arithmetic. The optimizer uses an explicit constant-elasticity hypothetical demand response and a bounded 0.5-point grid search. Reports export the active year, quarter and sector and label the simulation.

@@ -1,39 +1,27 @@
-# Validation and known limitations
+# Validation and limitations
 
-## Automated checks
+- 3,600 opportunities, 36 monthly periods, 15 customers, eight products.
+- SQLite integrity and foreign-key checks pass; the WebAssembly runtime executes actual queries.
+- Forecasting compares nine candidates on 12 rolling validation months (July 2025–June 2026). Retrospective July–December 2026 one-month WAPE: selected ensemble 18.37%, naive reference 18.79%, earlier moving average 19.35%. Two-month WAPE: 16.67% vs 20.28%; three-month WAPE: 9.86% vs 15.06%. The six-month period was previously reviewed and is not a new independent test.
+- Independent simulator replication (fixed seeds 830–839): mean selected-method one-month WAPE 20.05% vs 27.07% naive, winning in 9 of 10 scenarios. All scenarios are included; one underperforms. No real-world predictive claim is made.
+- Logistic regression uses 2,325 closed training records (2024–2025), 534 validation records (January–June 2026), and 470 closed test records (July–December 2026).
+- Final accuracy: 79.15% vs 55.32% majority baseline. Brier: 0.1433 vs 0.2473. AUC: 0.8723 vs 0.50. F1: 0.8144 vs 0.7123.
+- The fictional data generator intentionally defines a stochastic outcome signal using pre-quote features. No real market effects, production accuracy, or causal estimates are claimed.
+- Pricing elasticity is assumed; overhead, taxes, financing and capacity constraints are excluded.
+- All data are fictional. The dashboard is a local, static, browser-based prototype with no customer-data integration or production workflow.
 
-Run in the repository root: `node checks.cjs`.
+Run `node checks.cjs` in the root to reproduce model and database checks.
 
-- Forecast model selection and perfect linear synthetic series: passed
-- Feasible price optimization and infeasible constraint case: passed
-- Machine learning temporal train/test split and metric bounds: passed
-- SQLite WebAssembly executes COUNT against the actual database: passed
-- Monthly realized view contains 12 months: passed
-- Database PRAGMA integrity_check returns ok: passed
+Run `node worker-checks.cjs` to exercise the actual worker handler and SQLite WASM in Node: row limits, CTE queries, write rejection and syntax errors.
 
-## Browser checks
+Run `node ui-checks.cjs` for a lightweight DOM-contract smoke test of the ten views, filters, valid and invalid pricing inputs, infeasible optimization, SQL response wiring and exports. A real-browser visual review is required before deployment.
 
-- Filtering the executive dashboard by sector updated the revenue and opportunity metrics.
-- Pricing slider changed the margin and risk status.
-- Forecast chart and holdout metrics rendered.
-- Optimizer recommendation changed when elasticity changed.
-- SQL Studio returned 12 monthly revenue rows and a custom count query returned 600 opportunities.
-- ML Insights and Reporting views rendered.
-- The public GitHub Pages deployment was verified: the overview loaded and SQL Studio returned 12 monthly revenue rows.
+Run `node forecast-replication.cjs` to reproduce all ten independent synthetic scenarios.
 
-## Model performance on synthetic records
-
-Forecast model: last-month predictor, selected by rolling MAE. Held-out WAPE: 19.9% (three rolling one-month predictions); illustrative only.
-
-KNN held-out accuracy: 81.4%; majority classifier reference: 82.3%.
-KNN Brier score: 0.165; historical win-fraction reference: 0.147.
-
-The model does not outperform the reference, so the interface advises against automating deal decisions. It is not calibrated; no business outcomes are guaranteed.
-
-## Known limitations
-
-- 12 months of synthetic history are inadequate for robust seasonality or real commercial forecasting.
-- The dataset is fabricated and stages are generated without a strong causal signal.
-- Constant price elasticity is an assumption, not an estimate; optimization excludes overhead, tax, financing, capacity, competitor response and strategic commitments.
-- No role-based business workflow, production API, ERP integration or persistent write access is provided.
-- Reports are downloadable HTML and CSV; PDF is available through browser print.
+## Release checks
+- Source JavaScript passes Node syntax validation; first-party JavaScript, CSS and HTML lines are no longer than 130 characters.
+- The dashboard smoke test checks all 90 year/quarter/sector combinations.
+- The exported JSON is identical to the SQL analytical view. Database constraints reject invalid months, missing foreign keys and unknown product IDs.
+- No unexpected empty files are included. The empty `.nojekyll` marker is intentional for GitHub Pages.
+- The bundled third-party SQLite distribution remains unmodified.
+- Final live-browser and responsive-layout checks are still required on the deployed revision.
