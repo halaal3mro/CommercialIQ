@@ -1,113 +1,77 @@
 # CommercialIQ
-
 **Marketing, Sales & Pricing Intelligence** · Hala Alamro
 
-CommercialIQ is an interactive portfolio project that explores how SQL, forecasting and pricing analytics can support commercial decisions in an industrial market.
+An independent interactive portfolio project exploring how relational databases, commercial analytics, forecasting, and machine learning can support industrial pricing decisions. Every record is synthetic.
 
-[**Open the live dashboard**](https://halaal3mro.github.io/CommercialIQ/)
+## Application
+[Open the published dashboard](https://halaal3mro.github.io/CommercialIQ/) (the live site reflects the currently deployed repository revision).
 
-![Executive dashboard](media/overview.jpg)
+### Modules
+Executive overview; predictive analytics; pricing lab; constrained price optimization; machine-learning insights; product and market analysis; opportunity register; live SQLite studio; automated reporting; data and methodology.
 
-## Features
+## Dataset and validation
+The demonstration includes 3,600 opportunities spanning January 2024–December 2026, 15 fictional customers, eight generic product types, and five market sectors. Default dashboard scope is 2026; year, quarter and sector filters support retrospective analysis.
 
-- **Executive overview:** sales, gross profit, margin, win rate and open pipeline by sector and period.
-- **Predictive analytics:** three-month revenue forecasts with rolling validation and holdout error metrics.
-- **Pricing lab and optimization:** compare discounts, margins and modeled profit under explicit commercial constraints.
-- **Commercial insights:** identify margin risks and explore a local machine-learning win-propensity model.
-- **SQL Studio:** execute SQL against a real SQLite database directly in the browser.
-- **Reporting:** export executive reports, filtered records, scenarios and query results.
+### Machine learning
+A regularized logistic regression uses quote-time discount, quantity, competitive intensity, lead time, and relationship strength. Training uses 2024–2025, penalty selection uses January–June 2026, and July–December 2026 remains an untouched final holdout (470 closed opportunities).
 
-## Dataset and sample results
+| Test metric | Logistic regression | Reference |
+|---|---:|---:|
+| Accuracy | 79.1% | 55.3% |
+| ROC AUC | 0.872 | 0.500 |
+| Brier loss (lower is better) | 0.143 | 0.247 |
+| F1 score | 0.814 | 0.712 |
 
-The demonstration uses 600 synthetic opportunities, 15 fictional customers, 8 generic electrical product types and 5 market sectors across 2026.
+The synthetic generator intentionally introduces plausible relationships between pre-quote predictors and simulated outcomes. Performance demonstrates recovery of that signal, not real-market predictive accuracy. No production decisions should rely on these results.
 
-| Metric | Simulated result |
-| --- | ---: |
-| Net revenue | SAR 33,450,570.40 |
-| Gross profit | SAR 8,733,890.40 |
-| Gross margin | 26.1% |
-| Open quoted pipeline | SAR 17,240,395.90 |
-| Open opportunities below 20% margin | 41 |
-| Win rate (closed opportunities) | 79.8% |
+### Forecasting
+Nine methods are compared using rolling validation (July 2025–June 2026), including regularized seasonal regression, exponential smoothing and a fixed seasonal/recent-level ensemble. The ensemble is selected on validation MAE. On the previously reviewed July–December 2026 retrospective backtest, its one-month WAPE is 18.37%, versus 18.79% for the last-month reference and 19.35% for the earlier three-month moving average.
 
-All figures are illustrative, not actual financial or company results.
+| Forecast horizon | Model WAPE | Naive WAPE | Origins |
+|---|---:|---:|---:|
+| 1 month | 18.37% | 18.79% | 6 |
+| 2 months | 16.67% | 20.28% | 5 |
+| 3 months | 9.86% | 15.06% | 4 |
 
-## Forecasting
+A separate replication uses ten fixed simulator seeds (830–839), selecting the method within each scenario on its earlier validation period. Mean one-month WAPE is 20.05% versus 27.07% for the reference; the selected method wins in 9 of 10 scenarios. These results demonstrate performance on the fictional data generator only, not real-market predictive accuracy. The live forecast projects January–March 2027 using all 36 observations.
 
-![Revenue forecast and holdout evaluation](media/forecast.jpg)
+### Pricing optimization
+The model searches feasible discounts in 0.5-point steps to maximize modeled gross profit under a minimum margin and a maximum discount. Elasticity is hypothetical and editable; no causal pricing effect is estimated. Compare baseline, two custom scenarios, and the optimized case.
 
-The last-month, three-month moving average and linear trend models are compared using rolling validation. October–December are reserved for one-step holdout evaluation. The selected last-month predictor achieves a holdout WAPE of 19.9% on this dataset and is refitted for a three-month projection. A larger historical dataset would be needed before using the method for commercial planning.
-
-## Pricing optimization
-
-![Pricing scenarios and optimization](media/optimization.jpg)
-
-The optimizer evaluates discount intervals of 0.5 percentage points, choosing the highest modeled gross profit subject to a minimum margin and maximum discount. Demand responds to an editable elasticity assumption rather than an estimated causal relationship. Alternative scenarios can be compared and exported.
-
-## SQL Studio
-
-![Live SQLite query results](media/sql-studio.jpg)
-
-SQL runs in a Web Worker using SQLite compiled to WebAssembly. The workspace starts each query with a fresh read-only copy, limits output to 500 rows and enforces a 10-second timeout.
-
-Example: rank product lines by gross profit.
+### SQL Studio
+Actual SQLite WebAssembly runs inside a worker. Queries are read-only and limited to 500 rows and 10 seconds. The normalized database has three tables and two analytical views.
 
 ```sql
-SELECT
-    product,
-    ROUND(SUM(net), 2) AS revenue_sar,
-    ROUND(SUM(net - cost), 2) AS gross_profit_sar
+SELECT year, month, ROUND(SUM(net), 2) AS revenue_sar
 FROM commercial_lines
 WHERE stage = 'Won'
-GROUP BY product
-ORDER BY gross_profit_sar DESC;
+GROUP BY year, month
+ORDER BY year, month;
 ```
 
-## Model evaluation
-
-A distance-weighted KNN classifier uses discounts, quantities, sectors, product families and regions. Closed opportunities from January–September form the training set; October–December form the holdout set.
-
-| Metric | KNN | Reference baseline |
-| --- | ---: | ---: |
-| Holdout accuracy | 81.4% | 82.3% |
-| Brier score (lower is better) | 0.165 | 0.147 |
-
-The classifier did not outperform the baseline. This is a useful limitation: the synthetic outcome labels do not contain a strong predictive signal, so the model is not suitable for automated deal decisions.
+### Reporting
+Export filtered records, scenario results, query results, KPI CSV, and printable HTML executive reports. Save HTML reports as PDF through the browser's print dialog.
 
 ## Run locally
-
-Clone or download the repository and start an HTTP server from its root:
-
 ```bash
 python -m http.server 8000 --directory docs
 ```
-
-Open http://localhost:8000. Python 3 and a browser with WebAssembly and Web Worker support are sufficient. To regenerate the dataset and run the checks (Node.js 18+):
-
+Open http://localhost:8000. Regenerate data and run automated checks:
 ```bash
 python generate.py
 node checks.cjs
+node worker-checks.cjs
+node ui-checks.cjs
+node forecast-replication.cjs
 ```
 
-## Project structure
+## Structure
+- `docs/`: application, models, data, SQLite runtime and schema
+- `project-notes/`: methodology, data dictionary, validation, and deployment
+- `generate.py`: deterministic data generation
+- `checks.cjs`: automated model and database checks
+- `forecast-replication.cjs`: independent seeded synthetic scenario checks
+- `worker-checks.cjs`: actual SQL worker and read-only/error handling tests
+- `ui-checks.cjs`: DOM-contract smoke tests for application views and controls (not a visual browser test)
 
-| Path | Purpose |
-| --- | --- |
-| `docs/` | Dashboard, SQL schema, database and browser runtime |
-| `media/` | Dashboard screenshots |
-| `project-notes/` | Architecture, data dictionary, validation and deployment |
-| `generate.py` | Deterministic synthetic dataset generator |
-| `checks.cjs` | Forecasting, optimization, ML and database checks |
-
-**Stack:** HTML, CSS, JavaScript, SQLite, sql.js/WebAssembly and Python.
-
-## Documentation
-
-- [Architecture and methodology](project-notes/ARCHITECTURE.md)
-- [Data dictionary](project-notes/DATA_DICTIONARY.md)
-- [Validation and limitations](project-notes/VALIDATION.md)
-- [Deployment](project-notes/GITHUB_SETUP.md)
-
-## Project notes
-
-Independent commercial analytics portfolio project using synthetic data. The project is not affiliated with an employer or academic institution. No license is granted for the original source by default; the bundled sql.js library retains its own [license](docs/vendor/sql.js-LICENSE.txt).
+The original application source has no license grant by default. The bundled sql.js library retains its own license in `docs/vendor/sql.js-LICENSE.txt`. The project is not affiliated with an employer or academic institution.
