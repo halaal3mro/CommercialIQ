@@ -1,5 +1,83 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CommercialIQ — Commercial Intelligence</title><meta name="description" content="Industrial commercial intelligence portfolio prototype."><link rel="stylesheet" href="style.css"></head><body><div class="shell">
-<aside><div class="brand"><div>Commercial<span>IQ</span><small>COMMERCIAL INTELLIGENCE</small></div></div><nav aria-label="Main navigation"><button data-page="overview" class="active"><span>◈</span> Overview</button><button data-page="forecast"><span>∿</span> Forecasting</button><button data-page="pricing"><span>◉</span> Pricing lab</button><button data-page="optimize"><span>◇</span> Price optimization</button><button data-page="insights"><span>✧</span> ML insights</button><button data-page="portfolio"><span>▥</span> Product &amp; market</button><button data-page="pipeline"><span>◎</span> Opportunities</button><button data-page="sql"><span>⌘</span> SQL studio</button><button data-page="reports"><span>▧</span> Reporting</button><button data-page="data"><span>▤</span> Data &amp; methodology</button></nav><div class="aside-bottom"><div class="author"><div class="avatar">HA</div><div><strong>Hala Alamro</strong><small>Portfolio concept</small></div></div><small>Illustrative industrial dataset<br>Not company data</small></div></aside>
-<main><header><div class="crumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="head-right"><span class="live"><i></i> Demo data</span><button id="export" class="outline">Export CSV</button></div></header>
-<div class="hero"><div><div class="eyebrow">COMMERCIAL PERFORMANCE · FY 2026</div><h1 id="heading">Executive overview</h1><p id="subtitle">See revenue, profitability and commercial opportunities in one place.</p></div><div class="filters"><label>Market sector<select id="sector"><option value="all">All sectors</option></select></label><label>Period<select id="period"><option value="all">Full year</option><option value="1">Q1</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4</option></select></label></div></div>
-<div id="content" aria-live="polite"></div><footer><span>CommercialIQ · Portfolio prototype</span><span>All figures in SAR · Synthetic dataset</span></footer></main></div><script src="advanced.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CommercialIQ — Commercial Intelligence</title>
+  <meta name="description" content="Industrial commercial intelligence portfolio prototype.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div>Commercial<span>IQ</span><small>COMMERCIAL INTELLIGENCE</small></div>
+      </div>
+      <nav aria-label="Main navigation">
+        <button data-page="overview" class="active"><span aria-hidden="true">◈</span> Overview</button>
+        <button data-page="forecast"><span aria-hidden="true">∿</span> Forecasting</button>
+        <button data-page="pricing"><span aria-hidden="true">◉</span> Pricing lab</button>
+        <button data-page="optimize"><span aria-hidden="true">◇</span> Price optimization</button>
+        <button data-page="insights"><span aria-hidden="true">✧</span> ML insights</button>
+        <button data-page="portfolio"><span aria-hidden="true">▥</span> Product &amp; market</button>
+        <button data-page="pipeline"><span aria-hidden="true">◎</span> Opportunities</button>
+        <button data-page="sql"><span aria-hidden="true">⌘</span> SQL studio</button>
+        <button data-page="reports"><span aria-hidden="true">▧</span> Reporting</button>
+        <button data-page="data"><span aria-hidden="true">▤</span> Data &amp; methodology</button>
+      </nav>
+      <div class="aside-bottom">
+        <div class="author">
+          <div class="avatar" aria-hidden="true">HA</div>
+          <div><strong>Hala Alamro</strong><small>Portfolio project</small></div>
+        </div>
+        <small>Illustrative industrial dataset<br>Not company data</small>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div class="crumb">Workspace <span>/</span> <b id="crumb">Overview</b></div>
+        <div class="head-right">
+          <span class="live"><i></i> Demo data</span>
+          <button id="export" class="outline">Export CSV</button>
+        </div>
+      </header>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">COMMERCIAL PERFORMANCE · 2024–2026</div>
+          <h1 id="heading">Executive overview</h1>
+          <p id="subtitle">See revenue, profitability and commercial opportunities in one place.</p>
+        </div>
+        <div class="filters">
+          <label>Market sector
+            <select id="sector"><option value="all">All sectors</option></select>
+          </label>
+          <label>Year
+            <select id="year">
+              <option>2026</option>
+              <option>2025</option>
+              <option>2024</option>
+            </select>
+          </label>
+          <label>Period
+            <select id="period">
+              <option value="all">Full year</option>
+              <option value="1">Q1</option>
+              <option value="2">Q2</option>
+              <option value="3">Q3</option>
+              <option value="4">Q4</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="content" aria-live="polite"></div>
+      <footer>
+        <span>CommercialIQ · Portfolio prototype</span>
+        <span>All figures in SAR · Synthetic dataset</span>
+      </footer>
+    </main>
+  </div>
+  <script src="models.js"></script>
+  <script src="advanced.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
