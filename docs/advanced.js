@@ -272,7 +272,7 @@ function wireSQL() {
   $('#sqltemplate').onchange = () => $('#sqltext').value = templates[$('#sqltemplate').value];
   $('#runSQL').onclick = () => {
     cancelSQL();
-    let worker = new Worker('sql-worker.js');
+    let worker = new Worker('sql-worker.js?v=20261227-2');
     activeWorker = worker;
     const status = $('#sqlstatus'), result = $('#sqlresults'), button = $('#runSQL'), exporter = $('#sqlExport');
     status.textContent = 'Executing SQLite query…';

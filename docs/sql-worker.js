@@ -19,7 +19,7 @@ self.onmessage = async ({ data: { query } }) => {
     engine ??= await initSqlJs({
       locateFile: filename => 'vendor/' + filename
     });
-    const response = await fetch('commercialiq.sqlite');
+    const response = await fetch('commercialiq.sqlite?v=20261227-2');
     if (!response.ok) throw Error('Database unavailable.');
 
     db = new engine.Database(new Uint8Array(await response.arrayBuffer()));

@@ -287,7 +287,7 @@ function csv() {
 }
 async function start() {
   try {
-    let res = await fetch('data.json');
+    let res = await fetch('data.json?v=20261227-2');
     if (!res.ok) throw Error('Data unavailable');
     data = await res.json();
     for (let s of [...new Set(data.map(x => x.sector))].sort()) {
