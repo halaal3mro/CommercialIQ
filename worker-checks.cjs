@@ -18,7 +18,7 @@ const context = vm.createContext({
   importScripts: filename => assert.equal(filename, 'vendor/sql-wasm.js'),
   initSqlJs: () => init({ locateFile: filename => path.resolve('docs/vendor', filename) }),
   fetch: async filename => {
-    assert.equal(filename, 'commercialiq.sqlite');
+    assert.equal(filename, 'commercialiq.sqlite?v=20261227-2');
     return {
       ok: true,
       arrayBuffer: async () => dbBytes.buffer.slice(
